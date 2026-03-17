@@ -1,0 +1,62 @@
+server:
+  http_listen_port: 3200
+  log_level: info
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+        http:
+
+ingester:
+  max_block_duration: 5m
+
+querier: {}
+
+query_frontend:
+  search:
+    max_duration: 24h
+
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/blocks
+    wal:
+      path: /var/tempo/wal
+
+metrics_generator:
+  ring:
+    kvstore:
+      store: inmemory
+  processor:
+    span_metrics:
+      dimensions:
+        - next_route
+        - http.route
+        - url.path
+        - http.target
+        - http.method
+        - http.status_code
+      intrinsic_dimensions:
+        span_kind: true
+    service_graphs:
+      max_items: 10000
+  registry:
+    external_labels:
+      source: tempo
+      cluster: projeto
+  storage:
+    path: /var/tempo/generator/wal
+    remote_write:
+      - url: http://prometheus:9090/api/v1/write
+        send_exemplars: true
+
+overrides:
+  defaults:
+    metrics_generator:
+      processors:
+        - span-metrics
+        - service-graphs
+      max_active_series: 10000

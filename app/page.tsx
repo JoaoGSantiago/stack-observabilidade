@@ -1,5 +1,11 @@
 import Image from "next/image";
 
+async function triggerServerError() {
+  "use server";
+
+  throw new Error("Erro proposital para teste de observabilidade");
+}
+
 export default function Home() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
@@ -58,6 +64,14 @@ export default function Home() {
           >
             Documentation
           </a>
+          <form action={triggerServerError}>
+            <button
+              type="submit"
+              className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-red-500 px-5 text-red-600 transition-colors hover:bg-red-50 md:w-47.5"
+            >
+              Gerar erro (teste)
+            </button>
+          </form>
         </div>
       </main>
     </div>
